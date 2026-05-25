@@ -3,7 +3,6 @@ package io.github.logger.controller.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -15,19 +14,10 @@ public class JsonUtil {
 
     @Nonnull
     public String toJson(@Nullable Object object) {
-        try {
-            return object == null ? "null" : OBJECT_MAPPER.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public <T> T fromJson(@Nonnull String json, @Nonnull Type type) {
-        JavaType javaType = OBJECT_MAPPER.constructType(type);
-        try {
-            return OBJECT_MAPPER.readValue(json, javaType);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

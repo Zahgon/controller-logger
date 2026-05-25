@@ -2,24 +2,18 @@ package io.github.logger.controller.utils;
 
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
-
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
 import io.github.logger.controller.bean.RequestContext;
 
 public class RequestUtil {
 
     public RequestContext getRequestContext() {
-        HttpServletRequest request = getCurrentHttpRequest();
-
-        return new RequestContext()
-                .add("url", getRequestUrl(request))
-                .add("username", getRequestUserName());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Nullable
@@ -42,7 +36,7 @@ public class RequestUtil {
         HttpServletRequest request = null;
         RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
         if (requestAttributes != null && requestAttributes instanceof ServletRequestAttributes) {
-            request = ((ServletRequestAttributes)requestAttributes).getRequest();
+            request = ((ServletRequestAttributes) requestAttributes).getRequest();
         }
         return request;
     }
@@ -56,9 +50,8 @@ public class RequestUtil {
             principal = authentication.getPrincipal();
         }
         if (principal != null && principal instanceof UserDetails) {
-            user = (UserDetails)principal;
+            user = (UserDetails) principal;
         }
         return user;
     }
-
 }

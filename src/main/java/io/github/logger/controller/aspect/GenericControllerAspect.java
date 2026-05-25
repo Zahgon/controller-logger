@@ -18,7 +18,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.lang.annotation.Annotation;
@@ -36,7 +35,6 @@ import java.lang.annotation.Annotation;
  *      </a>
  */
 //@formatter:on
-
 @Aspect
 public class GenericControllerAspect extends LoggerAspect implements ControllerAspect {
 
@@ -50,200 +48,51 @@ public class GenericControllerAspect extends LoggerAspect implements ControllerA
     private RequestUtil requestUtil;
 
     public GenericControllerAspect() {
-        this(
-                org.slf4j.LoggerFactory.getLogger(String.class),
-                new JsonUtil(),
-                new RequestUtil()
-        );
+        this(org.slf4j.LoggerFactory.getLogger(String.class), new JsonUtil(), new RequestUtil());
     }
 
-    public GenericControllerAspect(
-            @Nonnull Logger LOG,
-            @Nonnull JsonUtil jsonUtil,
-            @Nonnull RequestUtil requestUtil) {
+    public GenericControllerAspect(@Nonnull Logger LOG, @Nonnull JsonUtil jsonUtil, @Nonnull RequestUtil requestUtil) {
         this.LOG = LOG;
         this.jsonUtil = jsonUtil;
         this.requestUtil = requestUtil;
     }
 
-    @Pointcut("@annotation(io.github.logger.controller.annotation.Logging) " +
-            "|| @target(io.github.logger.controller.annotation.Logging)")
+    @Pointcut("@annotation(io.github.logger.controller.annotation.Logging) " + "|| @target(io.github.logger.controller.annotation.Logging)")
     public void methodOrClassLoggingEnabledPointcut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Pointcut("!@annotation(io.github.logger.controller.annotation.NoLogging)")
     public void methodLoggingNotDisabledPointcut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Pointcut("within(@org.springframework.web.bind.annotation.RestController *) ||" +
-            "within(@org.springframework.stereotype.Controller *)")
+    @Pointcut("within(@org.springframework.web.bind.annotation.RestController *) ||" + "within(@org.springframework.stereotype.Controller *)")
     public void allPublicControllerMethodsPointcut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Around("allPublicControllerMethodsPointcut() "
-            + "&& methodLoggingNotDisabledPointcut() "
-            + "&& methodOrClassLoggingEnabledPointcut()")
+    @Around("allPublicControllerMethodsPointcut() " + "&& methodLoggingNotDisabledPointcut() " + "&& methodOrClassLoggingEnabledPointcut()")
     @Nullable
     public Object log(@Nonnull ProceedingJoinPoint proceedingJoinPoint) throws Throwable {
-        Object result = null;
-        String returnType = null;
-        RequestMapping methodRequestMapping = null;
-        RequestMapping classRequestMapping = null;
-
-        try {
-            MethodSignature methodSignature = (MethodSignature)proceedingJoinPoint.getSignature();
-            methodRequestMapping = methodSignature.getMethod().getAnnotation(RequestMapping.class);
-            classRequestMapping = proceedingJoinPoint.getTarget().getClass().getAnnotation(RequestMapping.class);
-
-            // this is required to distinguish between a returned value of null and no return value, as in case of
-            // void return type.
-            returnType = methodSignature.getReturnType().getName();
-
-            logPreExecutionData(proceedingJoinPoint, methodRequestMapping);
-        } catch (Exception e) {
-            LOG.error("Exception occurred in pre-proceed logic", e);
-        }
-
-        StopWatch timer = new StopWatch();
-        try {
-            timer.start();
-            result = proceedingJoinPoint.proceed();
-        } finally {
-            timer.stop();
-            if (returnType != null) {
-                logPostExecutionData(
-                        proceedingJoinPoint, timer, result, returnType, methodRequestMapping, classRequestMapping
-                );
-            }
-        }
-
-        return result;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void logPreExecutionData(
-            @Nonnull ProceedingJoinPoint proceedingJoinPoint,
-            @Nullable RequestMapping methodRequestMapping) {
-        MethodSignature methodSignature = (MethodSignature)proceedingJoinPoint.getSignature();
-
-        String methodName = methodSignature.getName() + "()";
-        Object argValues[] = proceedingJoinPoint.getArgs();
-        String argNames[] = methodSignature.getParameterNames();
-        String requestContext = requestUtil.getRequestContext().toString();
-        Annotation annotations[][] = methodSignature.getMethod().getParameterAnnotations();
-
-        StringBuilder preMessage = new StringBuilder().append(methodName);
-
-        if (argValues.length > 0) {
-            logFunctionArguments(argNames, argValues, preMessage, annotations, methodRequestMapping);
-        }
-
-        preMessage.append(" called via ").append(requestContext);
-        LOG.info(preMessage.toString());
+    public void logPreExecutionData(@Nonnull ProceedingJoinPoint proceedingJoinPoint, @Nullable RequestMapping methodRequestMapping) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void logPostExecutionData(
-            @Nonnull ProceedingJoinPoint proceedingJoinPoint,
-            @Nonnull StopWatch timer,
-            @Nullable Object result,
-            @Nonnull String returnType,
-            @Nullable RequestMapping methodRequestMapping,
-            @Nullable RequestMapping classRequestMapping) {
-        MethodSignature methodSignature = (MethodSignature)proceedingJoinPoint.getSignature();
-        String methodName = methodSignature.getName() + "()";
-
-        LOG.info(methodName + " took [" + timer.getTime() + " ms] to complete");
-
-        boolean needsSerialization = false;
-
-        String produces[] = methodRequestMapping != null ? methodRequestMapping.produces() : new String[0];
-        for (String produce : produces) {
-            if (produce.equals(MediaType.APPLICATION_JSON_VALUE)) {
-                needsSerialization = true;
-                break;
-            }
-        }
-
-        if (!needsSerialization) {
-            produces = classRequestMapping != null ? classRequestMapping.produces() : new String[0];
-            for (String produce : produces) {
-                if (produce.equals(MediaType.APPLICATION_JSON_VALUE)) {
-                    needsSerialization = true;
-                    break;
-                }
-            }
-        }
-
-        StringBuilder postMessage = new StringBuilder().append(methodName).append(" returned: [");
-
-        if (needsSerialization) {
-            String resultClassName = result == null ? "null" : result.getClass().getName();
-            resultClassName = returnType.equals("java.lang.Void") ? returnType : resultClassName;
-
-            // TODO maybe we can try using toString() when serialization fails?
-            serialize(result, resultClassName, postMessage);
-        } else {
-            postMessage.append(result);
-        }
-        postMessage.append("]");
-        LOG.info(postMessage.toString());
+    public void logPostExecutionData(@Nonnull ProceedingJoinPoint proceedingJoinPoint, @Nonnull StopWatch timer, @Nullable Object result, @Nonnull String returnType, @Nullable RequestMapping methodRequestMapping, @Nullable RequestMapping classRequestMapping) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @AfterThrowing(
-            pointcut = "allPublicControllerMethodsPointcut() && "
-                    + "methodLoggingNotDisabledPointcut() && "
-                    + "methodOrClassLoggingEnabledPointcut()",
-            throwing = "t")
+    @AfterThrowing(pointcut = "allPublicControllerMethodsPointcut() && " + "methodLoggingNotDisabledPointcut() && " + "methodOrClassLoggingEnabledPointcut()", throwing = "t")
     public void onException(@Nonnull JoinPoint joinPoint, @Nonnull Throwable t) {
-        String methodName = joinPoint.getSignature().getName() + "()";
-        LOG.info(methodName + " threw exception: [" + t + "]");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void serialize(@Nullable Object object, @Nonnull String objClassName, @Nonnull StringBuilder logMessage) {
-        boolean serializedSuccessfully = false;
-        Exception exception = null;
-
-        // this is to distinguish between methods returning null value and methods returning void.
-        // Object arg is null in both cases but objClassName is not.
-        if (objClassName.equals("java.lang.Void")) {
-            logMessage.append("void");
-            serializedSuccessfully = true;
-        }
-
-        // try serializing assuming a perfectly serializable object.
-        if (!serializedSuccessfully) {
-            try {
-                logMessage.append(jsonUtil.toJson(object));
-                serializedSuccessfully = true;
-            } catch (Exception e) {
-                exception = e;
-            }
-        }
-
-        // try getting file size assuming object is a file type object
-        if (!serializedSuccessfully) {
-            long fileSize = -1;
-
-            if (object instanceof ByteArrayResource) {
-                fileSize = ((ByteArrayResource)object).contentLength();
-            } else if (object instanceof MultipartFile) {
-                fileSize = ((MultipartFile)object).getSize();
-            }
-
-            if (fileSize != -1) {
-                logMessage.append("file of size:[").append(fileSize).append(" B]");
-                serializedSuccessfully = true;
-            }
-        }
-
-        // detect if its a mock object.
-        if (!serializedSuccessfully && objClassName.toLowerCase().contains("mock")) {
-            logMessage.append("Mock Object");
-            serializedSuccessfully = true;
-        }
-
-        if (!serializedSuccessfully) {
-            LOG.warn("Unable to serialize object of type [" + objClassName + "] for logging", exception);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -255,14 +104,8 @@ public class GenericControllerAspect extends LoggerAspect implements ControllerA
      *            arg names in argNames.
      * @param stringBuilder the StringBuilder to append argument data to.
      */
-    private void logFunctionArguments(
-            @Nonnull String[] argNames,
-            @Nonnull Object[] argValues,
-            @Nonnull StringBuilder stringBuilder,
-            @Nonnull Annotation annotations[][],
-            @Nullable RequestMapping methodRequestMapping) {
+    private void logFunctionArguments(@Nonnull String[] argNames, @Nonnull Object[] argValues, @Nonnull StringBuilder stringBuilder, @Nonnull Annotation[][] annotations, @Nullable RequestMapping methodRequestMapping) {
         boolean someArgNeedsSerialization = false;
-
         if (methodRequestMapping != null) {
             for (String consumes : methodRequestMapping.consumes()) {
                 if (consumes.equals(MediaType.APPLICATION_JSON_VALUE)) {
@@ -271,12 +114,9 @@ public class GenericControllerAspect extends LoggerAspect implements ControllerA
                 }
             }
         }
-
         stringBuilder.append(" called with arguments: ");
-
         for (int i = 0, length = argNames.length; i < length; ++i) {
             boolean needsSerialization = false;
-
             if (argValues[i] instanceof ByteArrayResource || argValues[i] instanceof MultipartFile) {
                 needsSerialization = true;
             } else {
@@ -290,7 +130,6 @@ public class GenericControllerAspect extends LoggerAspect implements ControllerA
                     }
                 }
             }
-
             stringBuilder.append(argNames[i]).append(": [");
             if (needsSerialization) {
                 String argClassName = argValues[i] == null ? "NULL" : argValues[i].getClass().getName();
@@ -312,26 +151,23 @@ public class GenericControllerAspect extends LoggerAspect implements ControllerA
      */
     private Object getScrubbedValue(@Nonnull String argName, @Nullable Object argValue) {
         Object argValueToUse = argValue;
-
         if (enableDataScrubbing) {
-            if (paramBlacklist.contains(argName.toLowerCase())
-                    || (paramBlacklistRegex != null && paramBlacklistRegex.matcher(argName).matches())) {
+            if (paramBlacklist.contains(argName.toLowerCase()) || (paramBlacklistRegex != null && paramBlacklistRegex.matcher(argName).matches())) {
                 argValueToUse = scrubbedValue;
             }
         }
-
         return argValueToUse;
     }
 
     public void setLOG(@Nonnull Logger LOG) {
-        this.LOG = LOG;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setJsonUtil(@Nonnull JsonUtil jsonUtil) {
-        this.jsonUtil = jsonUtil;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setRequestUtil(@Nonnull RequestUtil requestUtil) {
-        this.requestUtil = requestUtil;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

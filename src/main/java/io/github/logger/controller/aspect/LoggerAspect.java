@@ -14,16 +14,7 @@ import java.util.regex.Pattern;
 public abstract class LoggerAspect {
 
     // TODO HS 20180211 think about @Sensitive annotation
-    protected Set<String> paramBlacklist = new HashSet<>(Arrays.asList(
-            "password",
-            "passwd",
-            "secret",
-            "authorization",
-            "api_key",
-            "apikey",
-            "access_token",
-            "accesstoken"
-    ));
+    protected Set<String> paramBlacklist = new HashSet<>(Arrays.asList("password", "passwd", "secret", "authorization", "api_key", "apikey", "access_token", "accesstoken"));
 
     @Nonnull
     protected String scrubbedValue = "xxxxx";
@@ -35,19 +26,18 @@ public abstract class LoggerAspect {
     protected Pattern paramBlacklistRegex;
 
     public void setDefaultScrubbedValue(@Nonnull String defaultScrubbedValue) {
-        scrubbedValue = defaultScrubbedValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setEnableDataScrubbing(boolean enableDataScrubbing) {
-        this.enableDataScrubbing = enableDataScrubbing;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setParamBlacklistRegex(@Nonnull String paramBlacklistRegex) {
-        this.paramBlacklistRegex = Pattern.compile(paramBlacklistRegex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setCustomParamBlacklist(@Nonnull Set<String> customParamBlacklist) {
-        customParamBlacklist.forEach(i-> paramBlacklist.add(i.toLowerCase()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }
